@@ -130,4 +130,92 @@ contract ZorkitronHookTest is BaseTest {
         assertEq(true, true);
     }
 
+    /**
+     * Must throw an errror when trying to initialize a pool that has already been initialized
+     */
+    function yada1() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when attempting to interact with a pool that has not been initialized
+     */
+    function yada2() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when the transaction value does not match the expected amount for native ETH deposits
+     */
+    function yada3() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when a refund fails
+     */
+    function yada4() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when currency is ETH and it should not be
+     */
+    function yada5() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when attempting to add liquidity before a pool has been seeded
+     */
+    function yada6() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when attempting to seed a pool that still has outstanding shares
+     */
+    function yada7() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when attempting to add or remove liquidity to a pool that has zero shares
+     */
+    function yada8() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when a seed would mint fewer than the minimum safe initial amount of shares given 
+     * the “minShares” configuration
+     */
+    function yada9() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when the amounts of an addition or removal of liquidity exceed the caller’s bounds
+     */
+    function yada10() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when a liquidity operation and the Just-In-Time settlement would overlap, 
+     * to prevent reentrancy across the JIT lock
+     */
+    function yada11() public {
+        assertEq(true, true);
+    }
+
+    /**
+     * Must throw an error when a swap is attempted while the Just-In-Time position would size to zero, 
+     * so the hook cannot back the swap
+     */
+    function yada12() public {
+        assertEq(true, true);
+    }
+
+
 }

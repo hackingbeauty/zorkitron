@@ -72,7 +72,7 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
     /// @dev Error thrown when attempting to interact with a pool that has not been initialized.
     error PoolNotInitialized();
 
-    /// @dev Error thrown when the message value doesn't match the expected amount for native ETH deposits.
+    /// @dev Error thrown when the transaction value doesn't match the expected amount for native ETH deposits.
     error InvalidMsgValue();
 
     /// @dev Error thrown when the refund fails.
