@@ -153,6 +153,24 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
         });
     }
 
+    // -----------------------------------------------
+    // NOTE: see IHooks.sol for function documentation
+    // -----------------------------------------------
+    /**
+     * @dev Initialize the hook's `poolKey` pool.  The key stored by the hook is unique and
+     * should not be modified so that it can safely be used across the hook's lifecycle.
+     * Note that the hook supports only one pool key.  
+     *  
+     * WARNING: Pool initialization is permissionless and permanently binds the hook to the first key it sees,
+     * so a third party can front-run it with an unintended pool.  Consider initializing the pool atomically
+     * with the hook's deployment, or overriding this function to reject an unexpected key.
+     */
+    function _beforeInitialize(address, PoolKey calldata key, uint160) internal override returns (bytes4) {
+        if (address(_poolKey.hooks) != address(0)) revert PoolAlreadyInitialized();
+        _poolKey = key;
+        return this.beforeInitialize.selector;
+    }
+
     /**
      * 
      * @dev Seeds the pool with its first liquidity, depositing `amount0` of `currency0` and `amount1` of
@@ -167,7 +185,7 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
      * Returns the `shares` minted and a balance `delta` representing the assets deposited into the hook.
      * 
      * NOTE: After a full withdrawal, the virtual shares' residual stays in the yield sources and the next seeder
-     * can reedem it.  Consider overring this function to restrict the caller.
+     * can reedem it.  Consider overriding this function to restrict the caller.
      * 
      * NOTE: The amounts should be provided close to the pool's current price, otherwise part of the seeded
      * liquidity may sit idle until swaps rebalance it.  See {_getLiquidityToUse}.
@@ -250,31 +268,14 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
         emit ReHypothecatedLiquidityAdded(msg.sender, _poolKey, shares, amount0, amount1);
     }
 
-
-    // -----------------------------------------------
-    // NOTE: see IHooks.sol for function documentation
-    // -----------------------------------------------
     /**
-     * @dev Initialize the hook's `poolKey` pool.  The key stored by the hook is unique and
-     * should not be modified so that it can safely be used across the hook's lifecycle.
-     * Note that the hook supports only one pool key.  
-     *  
-     * WARNING: Pool initialization is permissionless and permanently binds the hook to the first key it sees,
-     * so a third party can front-run it with an unintended pool.  Consider initializing the pool atomically
-     * with the hook's deployment, or overriding this function to reject an unexpected key.
-     */
-    function _beforeInitialize(address, PoolKey calldata key, uint160) internal override returns (bytes4) {
-        if (address(_poolKey.hooks) != address(0)) revert PoolAlreadyInitialized();
-        _poolKey = key;
-        return this.beforeInitialize.selector;
-    }
-
-    /**
-     * @dev Hook executed before a swap operation to provide liquidity from rehypothecated assets.
+     * 
+     * @dev Hook function executed before a swap operation to provide liquidity from rehypothecated assets.
      * 
      * Gets the amount of liquidity to be provided from yield sources/vaults and temporarily adds it to 
      * the pool instead thanks to Uniswap v4's Flash Accounting model.  This addition creates a currencyDelta
      * to the hook, which must be settled during the `_afterSwap` function before locking the poolManager again.
+     * 
      */
     function _beforeSwap(
         address, /* sender */
@@ -306,10 +307,12 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
     }
 
     /**
-     * @dev Hook executed after a swap operation to remove temporary liquidity and rebalance assets.
+     * 
+     * @dev Hook function executed after a swap operation to remove temporary liquidity and rebalance assets.
      * 
      * Removes the liquidity that was temporarily added in `_beforeSwap`, and resolves the hook's 
-     * deltas in each currency in order to neutralize any pending debits or credits. 
+     * deltas in each currency in order to neutralize any pending debits or credits.
+     *  
      */
     function _afterSwap(
         address, /* sender */
@@ -338,6 +341,11 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
         return (this.afterSwap.selector, 0);
     }
 
+    /**
+     * 
+     * To be determined if necessary 
+     * 
+     */
     function _afterAddLiquidity(
         address sender,
         PoolKey calldata key,
@@ -372,18 +380,6 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
         console.log("---- nextTokenId ----");
         console.log(nextTokenId);
 
-        // Steps:
-        // 1 - Get NFT LP token, or Claim token or whatever
-        // 2 - Deposit the LP Tokens as collateral on Revert Lend or AAVE (or some other protocol), in exchange for DAI
-        // 3 - Exchange DAI for ETH
-        // 4 - Stake ETH into Lido (or Rocketpool), or your own Ethereum Validator Node
-
-        // Insert code here for depositing v4 NFT Position in exchange for DAI
-
-        // Insert code here for exchanging DAI for ETH
-
-        // Insert code here for depositing ETH into Lido
-
         return (BaseHook.afterAddLiquidity.selector, delta);
     }
 
@@ -395,11 +391,6 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
         BalanceDelta feesAccrued,
         bytes calldata hookData
     ) internal override returns (bytes4, BalanceDelta) {
-        // Steps:
-        // 1 - Unstake ETH that was staked/deposited into a Proof Of Stake Validator (or RocketPool, Lido, etc.)
-        // 2 - Transfer unstaked ETH into AAVE (or other), and withdraw LP tokens that were used as collateral
-        // 3 - Conver the LP Tokens back into either the NFT Liquidity Token or Claim Token
-        // 4 - Send the Profit to the LP, and send the withdrawal fee to YOUR address
 
         return (BaseHook.afterAddLiquidity.selector, delta);
     }
@@ -439,7 +430,7 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
     }
 
     /** 
-     * @dev Get the addresses of the two (2) Vaults
+     * @dev Get the addresses of the two (2) Vaults.
      */
     function getVaultAddress(Currency currency) public view returns (address) {
        PoolKey memory key = _poolKey;
@@ -451,7 +442,7 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
     /**
      * @dev Preview the amounts of currency0 and currency1 required for minting a specific amount of shares.
      * 
-     * NOTE: Rounds up, benefiting current Liquidity Providers
+     * NOTE: Rounds up, benefiting current Liquidity Providers.
      */
     function previewMint(uint256 shares) public view returns (uint256 amount0, uint256 amount1) {
         return _sharesToAmounts(shares, Math.Rounding.Ceil);
@@ -477,7 +468,7 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
      * @dev Coverts a given `shares` amount to the corresponding `currency` amount, as its proportional claim
      * over the hook's balance of `currency` in the yield source, using the given rounding direction.
      * 
-     * Uses an EIP-4626-like virtual offset (see {decimalOffset}) to defend the share price against inflation,
+     * Uses an EIP-4626-like virtual offset (see {_decimalOffset}) to defend the share price against inflation,
      * so a share is worth `(balance + 1) / (totalSupply + 10 ** _decimalsOffset())` of the `currency` balance.
      * Reverts with {NotSeeded} before the pool is seeded.
      */
@@ -489,6 +480,20 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
         uint256 supply = totalSupply();
         if (supply == 0) revert NotSeeded();
         return shares.mulDiv(_getAmountInYieldSource(currency) + 1, supply + 10 ** uint256(_decimalsOffset()), rounding);
+    }
+
+    /**
+     * 
+     * @dev Withdraws a specified `amount` of `currency` from its corresponding yield source.
+     * 
+     * Note: Must be implemented and adapted for the desired type of yield sources, such as ERC-4626 Vaults,
+     * or any custom DeFi protocol interface, optionally handling native currency.
+     * 
+     * NOTE: Must decrease {_getAmountInYieldSource} by `amount`, so sources that charge fees on this call are 
+     * not supported.
+     */
+    function _withdrawFromYieldSource(Currency currency, uint256 amount) internal virtual {
+        // To Do
     }
 
     /**
@@ -504,18 +509,16 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
     /** 
      * @dev Returns the `amount` of `currency` that can currently be withdrawn from its yield source/vault.
      * 
-     * Used to size the just-in-time liquidity provided during swaps, so the hook never provisions more than it
+     * Used to size the Just-In-Time liquidity provided during swaps, so the hook never provisions more than it
      * can withdraw back in the same transaction.  Share pricing instead uses {_getAmountInYieldSource}, the full
      * reported balance.
      * 
      * Defaults to {_getAmountInYieldSource}.  Override for yield sources/vaults whose immediately-withdrawable
      * amount can be below the reported balance, such as ERC-4626 `maxWithdraw`, or capped or gated sources.
      */
-
     function _getMaxWithdrawFromYieldSource(Currency currency) internal view returns (uint256) {
         return _getAmountInYieldSource(currency);
     }
-
 
     /**
      * @dev Calculates the `liquidity` to be provided just-in-time for incoming swaps.
@@ -524,11 +527,11 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
      * currenty withdraw from the yield sources/vaults (see {getMaxWithdrawFromVault}), so the position
      * removed in `afterSwap` never exceeds what the yield sources/vaults can return in the same transaction.
      * 
-     * Since the internal pool price (ratio of currency0 to currency1) must be preserved for proviing
+     * Since the internal pool price (ratio of currency0 to currency1) must be preserved for providing
      * liquidity to the single hook-owned position range, not necessarily all the assets in the yield sources/vaults
-     * may be utilizable as liquidity if the ratio has diverged from the internal pool price
+     * may be utilizable as liquidity if the ratio has diverged from the internal pool price.
      * 
-     * i.e. if the pool price is currently [1:1], but due to divergences in the yield sources/vaults the assets are
+     * i.e. If the pool price is currently [1:1], but due to divergences in the yield sources/vaults the assets are
      * [100, 100], then only [100, 100] is utilizable and will be returend by this function in equivalent liquidity units,
      * as it is the maximum amount of assets utilizable given the current pool price ratio.
      * 
@@ -580,7 +583,7 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
     /**
      * @dev Takes or settles any pending `currencyDelta` delta with the poolManager by transferring from the 
      * yield sources/vaults to the poolManager and vice versa, effectively neutralizing the Flash Accounting
-     * deltas before being ablet to lock the poolManager again. 
+     * deltas before being able to lock the poolManager again. 
      *  
      */
     function _resolveHookDelta(Currency currency) internal {

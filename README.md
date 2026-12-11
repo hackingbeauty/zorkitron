@@ -267,3 +267,26 @@ Foundry tests
 ### Lido (Liquid Staking Protocol) Docs
 
 https://docs.lido.fi/
+
+### Original Strategy
+
+// afterAdd liquidity:
+        // Steps:
+        // 1 - Get NFT LP token, or Claim token or whatever
+        // 2 - Deposit the LP Tokens as collateral on Revert Lend or AAVE (or some other protocol), in exchange for DAI
+        // 3 - Exchange DAI for ETH
+        // 4 - Stake ETH into Lido (or Rocketpool), or your own Ethereum Validator Node
+
+        // Insert code here for depositing v4 NFT Position in exchange for DAI
+
+        // Insert code here for exchanging DAI for ETH
+
+        // Insert code here for depositing ETH into Lido
+
+
+// afterRemove liquidity:
+          // Steps:
+        // 1 - Unstake ETH that was staked/deposited into a Proof Of Stake Validator (or RocketPool, Lido, etc.)
+        // 2 - Transfer unstaked ETH into AAVE (or other), and withdraw LP tokens that were used as collateral
+        // 3 - Conver the LP Tokens back into either the NFT Liquidity Token or Claim Token
+        // 4 - Send the Profit to the LP, and send the withdrawal fee to YOUR address
