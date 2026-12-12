@@ -66,7 +66,7 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
     /// @dev The offset of the JIT lock flags within {REHYPOTHECATION_HOOK_SLOT}
     uint256 private constant JIT_LOCK_OFFSET = 2;
 
-    /// @dev Errow thrown when trying to initialize a pool that has already been initialized.
+    /// @dev Error thrown when trying to initialize a pool that has already been initialized.
     error PoolAlreadyInitialized();
 
     /// @dev Error thrown when attempting to interact with a pool that has not been initialized.
@@ -287,7 +287,7 @@ contract ZorkitronHook is BaseHook, ERC20, ReentrancyGuardTransient {
         override
         returns (bytes4, BeforeSwapDelta, uint24)
     {
-        // Take the JIT lock: block liquidity operations from reentering mid-settlement, and block a swap
+        // Take the JIT lock: block liquidity operations from re-entering mid-settlement, and block a swap
         // from running inside a liquidity operation or another swap.  Released at the end of `_afterSwap`.
         if (_reentrancyGuardEntered() || _isJITLocked()) revert JITLocked();
         _setJITLocked(true);

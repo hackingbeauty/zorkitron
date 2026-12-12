@@ -35,6 +35,10 @@ contract ZorkitronHookTest is BaseTest {
     int24 tickLower;
     int24 tickUpper;
 
+    /*//////////////////////////////////////////////////////////////
+                                 SETUP
+    //////////////////////////////////////////////////////////////*/
+
     function setUp() public {
         console.log("====================================");
         console.log("INSIDE setUp() function in ZorkitronHookTest");
@@ -99,6 +103,10 @@ contract ZorkitronHookTest is BaseTest {
         console.log(tokenId);
     }
 
+    /*//////////////////////////////////////////////////////////////
+                        INITIALIZATION TESTS
+    //////////////////////////////////////////////////////////////*/
+
     /**
      * A pool must be seeded via {seedLiquidity} before liquidity can be added through
      * {addRehypothecatedLiquidity}
@@ -106,6 +114,10 @@ contract ZorkitronHookTest is BaseTest {
     function testPoolMustBeSeededBeforeLiquidityCanBeAdded () public {
         assertEq(true, true);
     }
+
+    /*//////////////////////////////////////////////////////////////
+                        SEEDING LIQUIDITY TESTS
+    //////////////////////////////////////////////////////////////*/
 
     /**
      * Seeding is only allowed whenever the pool has no outstanding shares
@@ -115,6 +127,12 @@ contract ZorkitronHookTest is BaseTest {
         assertEq(true, true);
     }
 
+
+    /*//////////////////////////////////////////////////////////////
+                        ADD LIQUIDITY TESTS
+    //////////////////////////////////////////////////////////////*/
+
+    
     /**
      * The hook's position must default to UniswapV2-like full range positions
      */
@@ -129,6 +147,11 @@ contract ZorkitronHookTest is BaseTest {
     function testHookPositionRangeMustBeAdjustable() public {
         assertEq(true, true);
     }
+
+    /*//////////////////////////////////////////////////////////////
+                        ERROR CONDITIONS TESTS
+    //////////////////////////////////////////////////////////////*/
+
 
     /**
      * Must throw an errror when trying to initialize a pool that has already been initialized
